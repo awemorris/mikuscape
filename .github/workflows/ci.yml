@@ -42,7 +42,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: artifacts
-          path: browser-x64.zip
+          path: mikuscape-x64.zip
           if-no-files-found: error
 
   release:
