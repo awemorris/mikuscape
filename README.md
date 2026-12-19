@@ -1,4 +1,5 @@
 Mikuscape///
 ============
 
-`Mikuspace///` is a Web-browser for low-power SoCs.
+`Mikuscape///` is a Web-browser, especially for low-power SoCs with
+modest GPUs.  It utilizes Vulkan and Vulkan Video for acceleration.
