@@ -42,7 +42,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: artifacts
-          path: mikuscape-x64.zip
+          path: mikuscape-win64.zip
           if-no-files-found: error
 
   release:
@@ -69,4 +69,4 @@ jobs:
           name: Build ${{ github.run_number }}
           prerelease: false
           files: |
-            artifacts/browser-x64.zip
+            artifacts/mikuscape-win64.zip
