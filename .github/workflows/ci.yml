@@ -11,32 +11,37 @@ permissions:
   contents: read
 
 jobs:
-  build-ubuntu:
-    name: Build ${{ matrix.platform }}
-    runs-on: ubuntu-24.04
-    env:
-      LLVM_MINGW_TAG: "20261104"
-      LLVM_MINGW_NAME: "llvm-mingw-20261104-ucrt-ubuntu-22.04-x86_64"
-      LLVM_MINGW_SHA256: "919380403de87dca3c581c2053230cd298af5e891286628ba0613b7fed370926"
+  build-windows:
+    name: Build Windows x64 (MSVC)
+    runs-on: windows-2025
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-      - name: Set up dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential cmake zip ninja-build
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
 
-      - name: Install llvm-mingw
-        run: |
-          curl -L "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW_TAG/$LLVM_MINGW_NAME.tar.xz" -o "$RUNNER_TEMP/llvm-mingw.tar.xz"
-          tar xJf "$RUNNER_TEMP/llvm-mingw.tar.xz" -C "$RUNNER_TEMP"
-          ls $RUNNER_TEMP
+      - name: Configure
+        working-directory: external/zedBSD/apps/mikuscape-win32
+        run: cmake --preset x64-release
 
       - name: Build
+        working-directory: external/zedBSD/apps/mikuscape-win32
+        run: cmake --build --preset x64-release -- -k 0
+
+      - name: Stage the distribution
+        working-directory: external/zedBSD/apps/mikuscape-win32
+        run: cmake --build --preset x64-release --target dist
+
+      - name: Zip
+        shell: pwsh
         run: |
-          git submodule update --init --recursive
-          make LLVM_MINGW_PATH=$RUNNER_TEMP/$LLVM_MINGW_NAME
+          $dist = "external/zedBSD/build/mikuscape-cmake/x64-release/Mikuscape"
+          Compress-Archive -Path $dist -DestinationPath mikuscape-win64.zip
 
       - name: Upload
         uses: actions/upload-artifact@v4
@@ -52,7 +57,7 @@ jobs:
     permissions:
       contents: write
     needs:
-      - build-ubuntu
+      - build-windows
     steps:
       - name: Download Windows artifacts
         uses: actions/download-artifact@v4
