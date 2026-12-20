@@ -26,15 +26,15 @@ jobs:
           arch: x64
 
       - name: Configure
-        working-directory: external/zedBSD/apps/mikuscape-win32
+        working-directory: external/zedBSD/apps/browser/win32
         run: cmake --preset x64-release
 
       - name: Build
-        working-directory: external/zedBSD/apps/mikuscape-win32
+        working-directory: external/zedBSD/apps/browser/win32
         run: cmake --build --preset x64-release -- -k 0
 
       - name: Stage the distribution
-        working-directory: external/zedBSD/apps/mikuscape-win32
+        working-directory: external/zedBSD/apps/browser/win32
         run: cmake --build --preset x64-release --target dist
 
       - name: Zip
